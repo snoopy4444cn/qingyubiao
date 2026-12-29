@@ -1,0 +1,28 @@
+# 本机构建环境、临时文件、测试样本和备份
+/.build/
+/apk/assets/
+*.apk
+*.idsig
+*.aab
+*.dex
+*.class
+*.log
+node_modules/
+
+# 签名与本地配置
+*.keystore
+*.jks
+*.key
+*.pem
+*.p12
+.env
+.env.*
+local.properties
+qweather.yml
+qweather.yaml
+qweather.json
+
+# 编辑器文件
+.idea/
+.vscode/
+.DS_Store
