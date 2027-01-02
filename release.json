@@ -1,0 +1,13 @@
+{
+  "version": "1.3",
+  "versionCode": 13,
+  "tag": "v1.3",
+  "filename": "qingyubiao-1.3.apk",
+  "bytes": 99457,
+  "sha256": "31d88f6c92b50f0d1be91430ecbe9ad2ab230dcbda6fa360383a1ce62e73b380",
+  "minSdk": 23,
+  "certificateSha256": "5256f122dabf31679a0f1ce344bd5d857633223e033912d7f5bedc5f40f41a79",
+  "download": "https://github.com/snoopy4444cn/qingyubiao/releases/download/v1.3/qingyubiao-1.3.apk",
+  "release": "https://github.com/snoopy4444cn/qingyubiao/releases/tag/v1.3",
+  "source": "binary-archive"
+}
