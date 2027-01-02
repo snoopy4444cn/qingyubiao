@@ -9,8 +9,10 @@
     0: ["晴", "clear"], 1: ["大致晴朗", "partly"], 2: ["局部多云", "partly"], 3: ["阴", "overcast"],
     45: ["雾或霾", "fog"], 48: ["雾凇", "fog"], 51: ["小毛毛雨", "drizzle"], 53: ["毛毛雨", "rain"], 55: ["较强毛毛雨", "downpour"],
     56: ["冻毛毛雨", "drizzle"], 57: ["强冻毛毛雨", "downpour"], 61: ["小雨", "drizzle"], 63: ["中雨", "rain"], 65: ["大雨", "downpour"],
-    66: ["冻雨", "rain"], 67: ["强冻雨", "downpour"], 71: ["小雪", "snow"], 73: ["中雪", "snow"], 75: ["大雪", "snow"],
+    66: ["冻雨", "rain"], 67: ["强冻雨", "downpour"], 68: ["雨夹雪", "sleet"], 69: ["较强雨夹雪", "sleet"],
+    71: ["小雪", "snow"], 73: ["中雪", "snow"], 75: ["大雪", "snow"],
     77: ["雪粒", "snow"], 80: ["阵雨", "drizzle"], 81: ["较强阵雨", "rain"], 82: ["强阵雨", "downpour"],
+    83: ["阵性雨夹雪", "sleet"], 84: ["较强阵性雨夹雪", "sleet"],
     85: ["阵雪", "snow"], 86: ["强阵雪", "snow"], 95: ["雷雨", "storm"], 96: ["雷雨伴冰雹", "storm"], 99: ["强雷雨伴冰雹", "storm"]
   };
   const DIRECTIONS = ["北", "东北", "东", "东南", "南", "西南", "西", "西北"];
@@ -35,6 +37,7 @@
   let unit = readStorage(STORAGE.unit, "C") === "F" ? "F" : "C";
   let source = readStorage(STORAGE.source, "china-weather");
   const qweather = window.QWeatherSettings;
+  const mainWeatherIcon = window.MainWeatherIcon;
   if (source === "qweather" && !qweather?.configured()) source = "china-weather";
   if (!SOURCES[source]) source = "open-meteo";
   let activeSource = source;
@@ -65,7 +68,8 @@
   const darkCloud = '<use class="cloud" href="#puff" fill="url(#rain-cloud)"/>';
   const farCloud = '<g transform="translate(32 -5) scale(.77)"><use class="far-cloud" href="#puff" fill="#9ab7d0"/></g>';
   function weatherInfo(code, isDay = 1) {
-    const [label, scene] = WEATHER[code] || ["天气状况未知", "unknown"];
+    let [label, scene] = WEATHER[code] || ["天气状况未知", "unknown"];
+    if ((scene === "clear" || scene === "partly") && isDay !== 0 && isDay !== 1) scene = "unknown";
     const sky = isDay ? sun : moon;
     let art;
     if (scene === "clear") art = sky;
@@ -79,6 +83,9 @@
         + '<g stroke="#73a4ba" stroke-width="6" stroke-linecap="round"><path class="mist" d="M17 65h74M32 91h65"/><path class="mist" d="M39 78h64"/></g>';
     } else if (scene === "snow") {
       art = cloud + '<use class="flake" href="#flake" x="34" y="86"/><use class="flake" href="#flake" x="60" y="95"/><use class="flake" href="#flake" x="85" y="87"/>';
+    } else if (scene === "sleet") {
+      art = cloud + '<g stroke="#369ddc" stroke-linecap="round" stroke-width="6"><path class="drop" d="M36 84l-5 12"/><path class="drop" d="M72 84l-5 12"/></g>'
+        + '<use class="flake" href="#flake" x="52" y="93"/><use class="flake" href="#flake" x="88" y="93"/>';
     } else if (scene === "unknown") {
       art = '<path d="M38 54h.1M60 54h.1M82 54h.1" stroke="#9fbac4" stroke-width="12" stroke-linecap="round"/>';
     } else {
@@ -94,6 +101,37 @@
   }
   function temperature(value) {
     return Number.isFinite(value) ? Math.round(unit === "F" ? value * 9 / 5 + 32 : value) : "--";
+  }
+  function currentDaylight(current) {
+    return current.is_day === 0 || current.is_day === 1 ? current.is_day : -1;
+  }
+  function mainWeatherIconPayload() {
+    const current = forecast.current;
+    return JSON.stringify({
+      latitude: currentLocation.latitude, longitude: currentLocation.longitude,
+      timezone: forecast.timezone || currentLocation.timezone || "Asia/Shanghai",
+      country: currentLocation.country || "", admin1: currentLocation.admin1 || "",
+      chinaCityId: currentLocation.chinaCityId || "",
+      source, activeSource, temperatureC: current.temperature_2m,
+      unit, condition: current.forecastLabel || weatherInfo(current.weather_code, currentDaylight(current))[0],
+      city: currentLocation.name || "我的位置", cached, forecastOnly: Boolean(current.forecastOnly),
+      observedAt: current.time, weatherCode: Number.isInteger(current.weather_code) ? current.weather_code : -1,
+      isDay: currentDaylight(current)
+    });
+  }
+  function syncMainWeatherIcon() {
+    if (!mainWeatherIcon) return;
+    $("mainWeatherStatus").hidden = false;
+    try {
+      const status = mainWeatherIcon.update(mainWeatherIconPayload());
+      const age = Date.now() / 1000 - forecast.current.time;
+      const unavailable = forecast.current.forecastOnly || age < -600 || age > 7200;
+      setText("mainWeatherStatus", status === "updated"
+        ? (unavailable ? "当前数据不是近期实况，主图标不冒充实时温度。" : "已保存当前城市、温度单位和天气，离开页面后更新主图标。")
+          + "后台约每 30 分钟尝试更新，与应用使用相同数据源和备用顺序。"
+        : status === "foreground-only" ? "已保存图标数据，离开页面后尝试更新；后台任务登记失败，请重新打开应用后重试。"
+        : "主图标暂未更新，请稍后刷新重试。");
+    } catch { setText("mainWeatherStatus", "主图标暂未更新，请稍后刷新重试。"); }
   }
   function localTime(value, options = {}) {
     if (value === null || value === undefined || (typeof value === "number" && !Number.isFinite(value))) return "--";
@@ -142,7 +180,7 @@
     weatherController?.abort();
     const controller = new AbortController();
     weatherController = controller;
-    loadWarnings(location, controller.signal);
+    renderWarnings(location.name || "当前位置", { status: "loading" });
     const requestedSource = source;
     const domestic = location.latitude >= 18 && location.latitude <= 54 && location.longitude >= 73 && location.longitude <= 135;
     const candidates = [...new Set([requestedSource, "open-meteo", "wttr", ...(domestic ? ["china-weather"] : [])])];
@@ -165,6 +203,7 @@
           saveStorage(STORAGE.location, currentLocation);
           rememberForecast();
           render();
+          loadWarnings(currentLocation, controller.signal);
           if (candidate !== requestedSource) showToast(SOURCES[requestedSource].label + "暂不可用（" + preferredError + "），本次使用 " + SOURCES[candidate].label);
           return;
         } catch (error) {
@@ -192,6 +231,7 @@
         setText("currentCondition", "暂时无法获取");
         setText("suggestion", "暂无天气数据");
       }
+      loadWarnings(currentLocation, controller.signal);
       showToast("更新失败：" + (preferredError || lastError));
     } finally {
       if (sequence === weatherSequence) setLoading(false);
@@ -213,7 +253,7 @@
     const summary = $("warningSummary");
     const first = items[0];
     warningExpiry = Math.min(...items.map(item => Date.parse(item.endTime)).filter(Number.isFinite), Infinity);
-    banner.hidden = false;
+    banner.hidden = !first;
     banner.className = "warning-banner";
     summary.disabled = !first;
     summary.setAttribute("aria-expanded", "false");
@@ -286,7 +326,7 @@
     const todayKey = dayKey(Date.now() / 1000);
     const todayIndex = daily.time.findIndex((time) => dayKey(time) === todayKey);
     const index = todayIndex < 0 ? 0 : todayIndex;
-    const [condition, icon] = weatherInfo(current.weather_code, current.is_day);
+    const [condition, icon] = weatherInfo(current.weather_code, currentDaylight(current));
     setText("locationName", currentLocation.name || "我的位置");
     setText("locationCountry", currentLocation.admin1 && currentLocation.admin1 !== currentLocation.name ? currentLocation.admin1 : currentLocation.country || "当前位置");
     setText("updatedAt", observationLabel() + (cached ? " · 缓存，等待联网更新" : ""));
@@ -333,6 +373,7 @@
     renderDaily();
     updateFavoriteButton();
     updateSourceLabels();
+    syncMainWeatherIcon();
   }
   function renderWind({ windLevel, wind_speed_10m: speed, wind_direction_10m: degrees }) {
     const hasSpeed = Number.isFinite(speed) && speed >= 0;
@@ -367,14 +408,25 @@
   function renderSuggestion(current, rain) {
     const feelsLike = Number.isFinite(current.apparent_temperature);
     const temp = feelsLike ? current.apparent_temperature : current.temperature_2m;
-    let advice = "请结合当地实际天气安排出行";
-    if (cached) advice = "当前为历史天气，请联网后再安排出行";
-    else if (current.weather_code >= 95) advice = "有雷雨，注意室内避雷";
-    else if (rain >= 60 || (current.weather_code >= 51 && current.weather_code <= 86)) advice = "有降水可能，带好雨雪用具";
-    else if (temp >= 32) advice = "注意防暑，及时补水";
-    else if (temp <= 5) advice = "天气偏冷，注意保暖";
-    else if (current.wind_speed_10m >= 30 || current.windLevel >= 5) advice = "风力较大，注意防风";
-    setText("suggestion", advice);
+    const code = current.weather_code;
+    const advice = [];
+    if (code >= 95 && code <= 99) advice.push("有雷雨，减少户外停留并到室内避雷");
+    else if ([68, 69, 83, 84].includes(code)) advice.push("有雨夹雪，带好雨雪用具并注意路滑");
+    else if ([56, 57, 66, 67].includes(code)) advice.push("有冻雨，留意路面结冰并谨慎慢行");
+    else if ([71, 73, 75, 77, 85, 86].includes(code)) advice.push("有降雪，穿防滑鞋并注意路面");
+    else if ((Number.isFinite(rain) && rain >= 60) || (code >= 51 && code <= 86) || current.precipitation > 0) {
+      advice.push("有降水可能，出门带伞并留意路滑");
+    } else if (code === 45 || code === 48) advice.push("能见度可能较低，出行谨慎慢行");
+    if (current.wind_speed_10m >= 30 || current.windLevel >= 5) advice.push("风力较大，注意防风");
+    if (temp >= 32) advice.push("天气炎热，注意防暑并及时补水");
+    else if (temp <= 5) advice.push("天气偏冷，穿厚外套并注意保暖");
+    else if (temp < 15) advice.push("天气偏凉，建议加件外套");
+    else if (temp >= 28) advice.push("天气较热，穿轻薄衣物并及时补水");
+    if (!advice.length) {
+      advice.push((code === 0 || code === 1) && current.is_day === 1
+        ? "天气晴朗，外出注意遮阳" : "气温适宜，按需增减衣物");
+    }
+    setText("suggestion", cached ? "当前为历史天气，请联网后再安排出行" : advice.join("；"));
     setText("suggestionDetail", (feelsLike ? "体感 " : "气温 ") + temperature(temp) + "°" + unit + " · " + (Number.isFinite(rain) ? "降水概率 " + Math.round(rain) + "%" : current.forecastLabel || "暂无降水概率"));
   }
   function renderHourly() {
@@ -567,7 +619,7 @@
   function refreshIfNeeded() {
     if (document.visibilityState !== "visible") return;
     if (!loading && Date.now() - lastSuccessfulFetch > 30 * 60000 && Date.now() - lastAttempt > 60000) loadWeather(requestedLocation);
-    else if (Date.now() >= warningExpiry) loadWarnings(requestedLocation, weatherController.signal);
+    else if (!loading && Date.now() >= warningExpiry) loadWarnings(currentLocation, weatherController.signal);
   }
   setInterval(refreshIfNeeded, 60000);
   document.addEventListener("visibilitychange", refreshIfNeeded);

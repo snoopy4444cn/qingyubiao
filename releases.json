@@ -1,0 +1,202 @@
+{
+  "package": "com.qingshi.weather",
+  "latest": "1.6.3",
+  "releases": [
+    {
+      "version": "1.6.3",
+      "versionCode": 33,
+      "tag": "v1.6.3",
+      "filename": "qingyubiao-1.6.3.apk",
+      "bytes": 7230140,
+      "sha256": "437c0fb5eaa786df297a40bfecab2945a4db7d5c8f8ded0a00a655c6db5eb645",
+      "minSdk": 23,
+      "certificateSha256": "5256f122dabf31679a0f1ce344bd5d857633223e033912d7f5bedc5f40f41a79",
+      "download": "https://github.com/snoopy4444cn/qingyubiao/releases/download/v1.6.3/qingyubiao-1.6.3.apk",
+      "release": "https://github.com/snoopy4444cn/qingyubiao/releases/tag/v1.6.3",
+      "source": "complete"
+    },
+    {
+      "version": "1.6.0",
+      "versionCode": 30,
+      "tag": "v1.6.0",
+      "filename": "qingyubiao-1.6.0.apk",
+      "bytes": 5011092,
+      "sha256": "9f59cda59e11eec3b30d2b80b126e91f1d241bf7da03a6570f13329c960240c5",
+      "minSdk": 23,
+      "certificateSha256": "5256f122dabf31679a0f1ce344bd5d857633223e033912d7f5bedc5f40f41a79",
+      "download": "https://github.com/snoopy4444cn/qingyubiao/releases/download/v1.6.0/qingyubiao-1.6.0.apk",
+      "release": "https://github.com/snoopy4444cn/qingyubiao/releases/tag/v1.6.0",
+      "source": "binary-archive"
+    },
+    {
+      "version": "1.5.4",
+      "versionCode": 28,
+      "tag": "v1.5.4",
+      "filename": "qingyubiao-1.5.4.apk",
+      "bytes": 111745,
+      "sha256": "4d924c0d6c8289e93985213ed7adf568e8c88055a435c47de372a849b9bce9bc",
+      "minSdk": 23,
+      "certificateSha256": "5256f122dabf31679a0f1ce344bd5d857633223e033912d7f5bedc5f40f41a79",
+      "download": "https://github.com/snoopy4444cn/qingyubiao/releases/download/v1.5.4/qingyubiao-1.5.4.apk",
+      "release": "https://github.com/snoopy4444cn/qingyubiao/releases/tag/v1.5.4",
+      "source": "binary-archive"
+    },
+    {
+      "version": "1.5.3",
+      "versionCode": 27,
+      "tag": "v1.5.3",
+      "filename": "qingyubiao-1.5.3.apk",
+      "bytes": 111745,
+      "sha256": "b90240de528c4e2ce526ccc4abe3f33fe8b394703ebe944ba9abc198336acb0c",
+      "minSdk": 23,
+      "certificateSha256": "5256f122dabf31679a0f1ce344bd5d857633223e033912d7f5bedc5f40f41a79",
+      "download": "https://github.com/snoopy4444cn/qingyubiao/releases/download/v1.5.3/qingyubiao-1.5.3.apk",
+      "release": "https://github.com/snoopy4444cn/qingyubiao/releases/tag/v1.5.3",
+      "source": "binary-archive"
+    },
+    {
+      "version": "1.5.2",
+      "versionCode": 26,
+      "tag": "v1.5.2",
+      "filename": "qingyubiao-1.5.2.apk",
+      "bytes": 111745,
+      "sha256": "4ff36aba7ae16262ba9a20a314372402c4debfc50de983fc2767b326e07f7ae7",
+      "minSdk": 23,
+      "certificateSha256": "5256f122dabf31679a0f1ce344bd5d857633223e033912d7f5bedc5f40f41a79",
+      "download": "https://github.com/snoopy4444cn/qingyubiao/releases/download/v1.5.2/qingyubiao-1.5.2.apk",
+      "release": "https://github.com/snoopy4444cn/qingyubiao/releases/tag/v1.5.2",
+      "source": "complete"
+    },
+    {
+      "version": "1.5.1",
+      "versionCode": 25,
+      "tag": "v1.5.1",
+      "filename": "qingyubiao-1.5.1.apk",
+      "bytes": 111745,
+      "sha256": "c3a85c6a53f5988c0a35780a39377436aa1bdea30c82d0b2ba220ccab4b459ea",
+      "minSdk": 23,
+      "certificateSha256": "5256f122dabf31679a0f1ce344bd5d857633223e033912d7f5bedc5f40f41a79",
+      "download": "https://github.com/snoopy4444cn/qingyubiao/releases/download/v1.5.1/qingyubiao-1.5.1.apk",
+      "release": "https://github.com/snoopy4444cn/qingyubiao/releases/tag/v1.5.1",
+      "source": "binary-archive"
+    },
+    {
+      "version": "1.5.0",
+      "versionCode": 24,
+      "tag": "v1.5.0",
+      "filename": "qingyubiao-1.5.0.apk",
+      "bytes": 111745,
+      "sha256": "76393ba186c99a8eb19d1ac9c33de89d6bd3fbbabfd919ad284a89bd1a8c6354",
+      "minSdk": 23,
+      "certificateSha256": "5256f122dabf31679a0f1ce344bd5d857633223e033912d7f5bedc5f40f41a79",
+      "download": "https://github.com/snoopy4444cn/qingyubiao/releases/download/v1.5.0/qingyubiao-1.5.0.apk",
+      "release": "https://github.com/snoopy4444cn/qingyubiao/releases/tag/v1.5.0",
+      "source": "binary-archive"
+    },
+    {
+      "version": "1.4.9",
+      "versionCode": 23,
+      "tag": "v1.4.9",
+      "filename": "qingyubiao-1.4.9.apk",
+      "bytes": 111745,
+      "sha256": "92eeccd85ca19059fd8a16a8ea4b7731207dcc73f11d43978193b433a6ee5bb9",
+      "minSdk": 23,
+      "certificateSha256": "5256f122dabf31679a0f1ce344bd5d857633223e033912d7f5bedc5f40f41a79",
+      "download": "https://github.com/snoopy4444cn/qingyubiao/releases/download/v1.4.9/qingyubiao-1.4.9.apk",
+      "release": "https://github.com/snoopy4444cn/qingyubiao/releases/tag/v1.4.9",
+      "source": "binary-archive"
+    },
+    {
+      "version": "1.4.2",
+      "versionCode": 16,
+      "tag": "v1.4.2",
+      "filename": "qingyubiao-1.4.2.apk",
+      "bytes": 107649,
+      "sha256": "13a4f9486fc1e2c1448934c621e09557caf1d92838a9ad4e150874e3ee20bdb3",
+      "minSdk": 23,
+      "certificateSha256": "5256f122dabf31679a0f1ce344bd5d857633223e033912d7f5bedc5f40f41a79",
+      "download": "https://github.com/snoopy4444cn/qingyubiao/releases/download/v1.4.2/qingyubiao-1.4.2.apk",
+      "release": "https://github.com/snoopy4444cn/qingyubiao/releases/tag/v1.4.2",
+      "source": "binary-archive"
+    },
+    {
+      "version": "1.4.1",
+      "versionCode": 15,
+      "tag": "v1.4.1",
+      "filename": "qingyubiao-1.4.1.apk",
+      "bytes": 107649,
+      "sha256": "935432f09278b14b2de5af45f9fb91790eec1ceee4d530802434efe6355538dd",
+      "minSdk": 23,
+      "certificateSha256": "5256f122dabf31679a0f1ce344bd5d857633223e033912d7f5bedc5f40f41a79",
+      "download": "https://github.com/snoopy4444cn/qingyubiao/releases/download/v1.4.1/qingyubiao-1.4.1.apk",
+      "release": "https://github.com/snoopy4444cn/qingyubiao/releases/tag/v1.4.1",
+      "source": "binary-archive"
+    },
+    {
+      "version": "1.4",
+      "versionCode": 14,
+      "tag": "v1.4",
+      "filename": "qingyubiao-1.4.apk",
+      "bytes": 107649,
+      "sha256": "6bd754bfda2c795aff9dcd54f7414088ff3a160e8a217fd0f740a6c44dfb19f7",
+      "minSdk": 23,
+      "certificateSha256": "5256f122dabf31679a0f1ce344bd5d857633223e033912d7f5bedc5f40f41a79",
+      "download": "https://github.com/snoopy4444cn/qingyubiao/releases/download/v1.4/qingyubiao-1.4.apk",
+      "release": "https://github.com/snoopy4444cn/qingyubiao/releases/tag/v1.4",
+      "source": "binary-archive"
+    },
+    {
+      "version": "1.3",
+      "versionCode": 13,
+      "tag": "v1.3",
+      "filename": "qingyubiao-1.3.apk",
+      "bytes": 99457,
+      "sha256": "31d88f6c92b50f0d1be91430ecbe9ad2ab230dcbda6fa360383a1ce62e73b380",
+      "minSdk": 23,
+      "certificateSha256": "5256f122dabf31679a0f1ce344bd5d857633223e033912d7f5bedc5f40f41a79",
+      "download": "https://github.com/snoopy4444cn/qingyubiao/releases/download/v1.3/qingyubiao-1.3.apk",
+      "release": "https://github.com/snoopy4444cn/qingyubiao/releases/tag/v1.3",
+      "source": "binary-archive"
+    },
+    {
+      "version": "1.2",
+      "versionCode": 12,
+      "tag": "v1.2",
+      "filename": "qingyubiao-1.2.apk",
+      "bytes": 94952,
+      "sha256": "2768aaa4e91a4dcc4bd46728d0767060ebff2492ebf2b402dcba45a0cb651e76",
+      "minSdk": 23,
+      "certificateSha256": "5256f122dabf31679a0f1ce344bd5d857633223e033912d7f5bedc5f40f41a79",
+      "download": "https://github.com/snoopy4444cn/qingyubiao/releases/download/v1.2/qingyubiao-1.2.apk",
+      "release": "https://github.com/snoopy4444cn/qingyubiao/releases/tag/v1.2",
+      "source": "binary-archive"
+    },
+    {
+      "version": null,
+      "versionCode": null,
+      "tag": "initial-unversioned",
+      "filename": "qingyubiao-initial-unversioned.apk",
+      "bytes": 86760,
+      "sha256": "6a06cb25802104d781ccf2394a454d24c7f04bfc689aa336ee3520e0d4b961aa",
+      "minSdk": 23,
+      "certificateSha256": "5256f122dabf31679a0f1ce344bd5d857633223e033912d7f5bedc5f40f41a79",
+      "download": "https://github.com/snoopy4444cn/qingyubiao/releases/download/initial-unversioned/qingyubiao-initial-unversioned.apk",
+      "release": "https://github.com/snoopy4444cn/qingyubiao/releases/tag/initial-unversioned",
+      "source": "binary-archive"
+    }
+  ],
+  "unavailable": [
+    {
+      "version": "1.5.5",
+      "reason": "未找到完整的原始签名安装包；本地仅存资源编译测试包，不作为应用发布。"
+    },
+    {
+      "version": "1.6.1",
+      "reason": "原始安装包已被覆盖，且该版图标入口过多，曾被系统拒绝安装。"
+    },
+    {
+      "version": "1.6.2",
+      "reason": "原始安装包已被 1.6.3 覆盖，未保留独立副本。"
+    }
+  ]
+}

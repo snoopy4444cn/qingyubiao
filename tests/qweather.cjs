@@ -55,9 +55,35 @@ test('和风天气缺失概率不误报为零',async t=>{
   const data = await api.fetch('qweather',city);
   assert.equal(data.daily.precipitation_probability_max[0],null);
 });
+test('和风天气实况、分时和逐日预报均区分雨夹雪与冻雨',async t=>{
+  for(const [code,expected] of [['404',68],['405',68],['406',83],['456',83],['313',66]]) {
+    mock(t,d=>{
+      const condition={code,text:code==='313'?'冻雨':'雨夹雪'};
+      d.current.condition=condition;
+      d.hourly.hours[0].condition=condition;
+      d.daily.days[0].daytime.condition=condition;
+    });
+    const data=await api.fetch('qweather',city);
+    assert.equal(data.current.weather_code,expected,code);
+    assert.equal(data.hourly.weather_code[0],expected,code);
+    assert.equal(data.daily.weather_code[0],expected,code);
+  }
+});
 test('和风天气拒绝空预报',async t=>{
   mock(t,d=>{d.hourly.hours=[];});
   await assert.rejects(api.fetch('qweather',city),/不完整/);
+});
+test('和风天气缺少天文数据时使用明确昼夜码，不按固定钟点猜昼夜',async t=>{
+  for (const [code,expected] of [['150',0],['152',0],['100',1],['102',1],['305',-1]]) {
+    mock(t,data=>{
+      for (const day of data.daily.days) delete day.astro;
+      data.current.condition={code,text:'测试天气'};
+      data.hourly.hours[0].condition={code,text:'测试天气'};
+    });
+    const data=await api.fetch('qweather',city);
+    assert.equal(data.current.is_day,expected,code);
+    assert.equal(data.hourly.is_day[0],expected,code);
+  }
 });
 test('和风天气拒绝过期实况',async t=>{
   mock(t,d=>{d.current.validTime=iso(1);});

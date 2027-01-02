@@ -44,6 +44,20 @@ test('过期观测只能使用标明时间的分时预报，跨日移除昨日',
 test('拒绝失效页面，允许应用使用备用来源', async t => {
   await assert.rejects(fetchPage(t, '<html>页面不存在</html>'), /日期无效/);
 });
+test('超过两小时的观测不冒充当前实况，温度明确降级为分时预报', async t => {
+  const data = await fetchPage(t, page.replaceAll('202612312200', '202612312000').replaceAll('\"od21\":\"22\"', '\"od21\":\"20\"'));
+  assert.equal(data.current.forecastOnly, true);
+  assert.equal(data.current.temperature_2m, 1);
+  assert.equal(data.current.time, Date.parse('2026-12-31T23:00:00+08:00') / 1000);
+});
+test('中国天气网的雨夹雪与冻雨使用不同天气分类', async t => {
+  const sleet=await fetchPage(t,page.replaceAll('n02','n06').replaceAll('阴','雨夹雪'));
+  assert.equal(sleet.current.weather_code,68);
+  assert.equal(sleet.hourly.weather_code[0],68);
+  assert.equal(sleet.daily.weather_code[0],68);
+  const freezing=await fetchPage(t,page.replaceAll('n02','n19').replaceAll('阴','冻雨'));
+  assert.equal(freezing.current.weather_code,56);
+});
 test('相同地名保留省市信息，旧收藏和新选站均用正确城市', () => {
   assert.equal(api.localPlaces('北京朝阳区')[0].chinaCityId, '101010300');
   assert.equal(api.nearestChinaCity({ name: '杭州', latitude: 30.2741, longitude: 120.1551 }).id, '101210101');

@@ -8,15 +8,15 @@
   };
   const WMO_BY_WTTR = {
     113: 0, 116: 2, 119: 3, 122: 3, 143: 45, 146: 45, 149: 45, 248: 45, 260: 48,
-    176: 80, 179: 71, 182: 66, 185: 56, 200: 95, 227: 75, 230: 75,
+    176: 80, 179: 71, 182: 68, 185: 56, 200: 95, 227: 75, 230: 75,
     263: 51, 266: 51, 281: 56, 284: 57, 293: 61, 296: 61, 299: 63,
-    302: 63, 305: 65, 308: 65, 311: 66, 314: 67, 317: 66, 320: 67,
+    302: 63, 305: 65, 308: 65, 311: 66, 314: 67, 317: 68, 320: 69,
     323: 71, 326: 71, 329: 73, 332: 75, 335: 75, 338: 75, 350: 77,
-    353: 80, 356: 81, 359: 82, 362: 66, 365: 67, 368: 71, 371: 75,
+    353: 80, 356: 81, 359: 82, 362: 83, 365: 84, 368: 71, 371: 75,
     374: 77, 377: 77, 386: 95, 389: 95, 392: 85, 395: 86
   };
   const WMO_BY_CHINA_ICON = {
-    0: 0, 1: 2, 2: 3, 3: 80, 4: 95, 5: 96, 6: 66, 7: 61, 8: 63,
+    0: 0, 1: 2, 2: 3, 3: 80, 4: 95, 5: 96, 6: 68, 7: 61, 8: 63,
     9: 65, 10: 65, 11: 65, 12: 65, 13: 85, 14: 71, 15: 73, 16: 75,
     17: 75, 18: 45, 19: 56, 20: 45, 21: 61, 22: 63, 23: 65, 24: 65,
     25: 65, 26: 71, 27: 73, 28: 75, 29: 45, 30: 45, 31: 45, 53: 45
@@ -124,8 +124,8 @@
     300: 80, 301: 82, 302: 95, 303: 95, 304: 96, 305: 61, 306: 63, 307: 65,
     308: 65, 309: 51, 310: 65, 311: 65, 312: 65, 313: 66, 314: 63, 315: 65,
     316: 65, 317: 65, 318: 65, 350: 80, 351: 82, 399: 61,
-    400: 71, 401: 73, 402: 75, 403: 75, 404: 66, 405: 66, 406: 66, 407: 85,
-    408: 73, 409: 75, 410: 75, 456: 66, 457: 85, 499: 71,
+    400: 71, 401: 73, 402: 75, 403: 75, 404: 68, 405: 68, 406: 83, 407: 85,
+    408: 73, 409: 75, 410: 75, 456: 83, 457: 85, 499: 71,
     500: 45, 501: 45, 502: 45, 503: 45, 504: 45, 507: 45, 508: 45, 509: 45,
     510: 45, 511: 45, 512: 45, 513: 45, 514: 45, 515: 45
   };
@@ -153,12 +153,14 @@
     };
     const probability = period => percent(period?.precipitation?.probability);
     const code = period => WMO_BY_QWEATHER[number(period?.condition?.code)] ?? -1;
-    const isDay = (time) => {
+    const isDay = (time, period) => {
       const day = days.find(d => at(d.forecastStartTime) <= time && time < at(d.forecastEndTime));
       const rise = at(day?.astro?.sunrise), set = at(day?.astro?.sunset);
-      if (Number.isFinite(rise) && Number.isFinite(set)) return Number(time >= rise && time < set);
-      const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: timezone, hour: '2-digit', hourCycle: 'h23' }).format(time * 1000));
-      return Number(hour >= 6 && hour < 18);
+      if (Number.isFinite(rise) && set > rise) return Number(time >= rise && time < set);
+      const conditionCode = number(period?.condition?.code);
+      if (conditionCode >= 100 && conditionCode <= 103) return 1;
+      if (conditionCode >= 150 && conditionCode <= 153) return 0;
+      return -1;
     };
     const timezone = validTimezone(location.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone);
     const observed = at(now.validTime);
@@ -168,14 +170,14 @@
       attributions: [...new Set([now, hourly, daily].flatMap(part => part.metadata?.attributions || []).filter(s => typeof s === 'string'))],
       current: {
         time: observed, temperature_2m: number(now.temperature?.value), apparent_temperature: number(now.feelsLike?.value),
-        weather_code: code(now), forecastLabel: now.condition.text, is_day: isDay(observed),
+        weather_code: code(now), forecastLabel: now.condition.text, is_day: isDay(observed, now),
         relative_humidity_2m: percent(now.humidity), pressure_msl: number(now.pressure?.value),
         wind_speed_10m: number(now.wind?.speed?.value) * 3.6, wind_direction_10m: number(now.wind?.direction?.degree),
         precipitation: number(now.precipitation?.amount?.value)
       },
       hourly: {
         time: hours.map(h => at(h.forecastTime)), temperature_2m: hours.map(h => number(h.temperature.value)),
-        weather_code: hours.map(code), is_day: hours.map(h => isDay(at(h.forecastTime))),
+        weather_code: hours.map(code), is_day: hours.map(h => isDay(at(h.forecastTime), h)),
         precipitation_probability: hours.map(probability)
       },
       daily: {
@@ -256,30 +258,37 @@
     if (!current || !days.length) throw new Error("wttr.in 天气数据格式不完整");
     const timezone = validTimezone(location.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC");
     const at = (date, clock) => timestamp(date, clock, timezone);
+    const daylight = (date, time, astronomy) => {
+      if (![astronomy?.sunrise, astronomy?.sunset].every(clock => /^\d{1,2}:\d{2}\s*[AP]M$/i.test(String(clock || "").trim()))) return -1;
+      const sunrise = astronomy?.sunrise ? at(date, astronomy.sunrise) : NaN;
+      const sunset = astronomy?.sunset ? at(date, astronomy.sunset) : NaN;
+      return Number.isFinite(sunrise) && sunset > sunrise ? Number(time >= sunrise && time < sunset) : -1;
+    };
     const code = (value) => WMO_BY_WTTR[number(value)] ?? -1;
-    const rain = (hour) => Math.max(number(hour.chanceofrain, 0), number(hour.chanceofsnow, 0));
+    const rain = (hour) => {
+      const chances = [number(hour.chanceofrain), number(hour.chanceofsnow)]
+        .filter(value => Number.isFinite(value) && value >= 0 && value <= 100);
+      return chances.length ? Math.max(...chances) : null;
+    };
     const hours = days.flatMap((day) => (day.hourly || []).map((hour) => {
       const time = at(day.date, hour.time);
-      const rise = day.astronomy?.[0]?.sunrise;
-      const set = day.astronomy?.[0]?.sunset;
       return { time, temperature_2m: number(hour.tempC), precipitation_probability: rain(hour), weather_code: code(hour.weatherCode),
-        is_day: rise && set ? Number(time >= at(day.date, rise) && time < at(day.date, set)) : 1 };
+        is_day: daylight(day.date, time, day.astronomy?.[0]) };
     })).sort((a, b) => a.time - b.time);
     // observation_time is UTC. Choose its nearest UTC calendar day to handle midnight.
     const todayUTC = new Date().toISOString().slice(0, 10);
-    const utcTime = timestamp(todayUTC, current.observation_time, "UTC");
+    const utcTime = /^\d{1,2}:\d{2}\s*[AP]M$/i.test(String(current.observation_time || "").trim())
+      ? timestamp(todayUTC, current.observation_time, "UTC") : NaN;
     const candidates = [-86400, 0, 86400].map((offset) => utcTime + offset);
     const observation = current.localObsDateTime ? String(current.localObsDateTime).match(/^(\d{4}-\d{2}-\d{2})\s+(\d{1,2}:\d{2}\s*[AP]M)/i) : null;
     const currentTime = observation ? at(observation[1], observation[2]) : candidates.sort((a, b) => Math.abs(a * 1000 - Date.now()) - Math.abs(b * 1000 - Date.now()))[0];
     const today = days.find((day) => currentTime >= at(day.date, "0000") && currentTime < at(day.date, "2359") + 60) || days[0];
-    const rise = today.astronomy?.[0]?.sunrise;
-    const set = today.astronomy?.[0]?.sunset;
     const maximum = (day, field) => {
       const values = (day.hourly || []).map(field).filter(Number.isFinite);
-      return values.length ? Math.max(...values) : NaN;
+      return values.length ? Math.max(...values) : null;
     };
     return { timezone, current: { time: currentTime, temperature_2m: number(current.temp_C), relative_humidity_2m: number(current.humidity),
-      apparent_temperature: number(current.FeelsLikeC), is_day: rise && set ? Number(currentTime >= at(today.date, rise) && currentTime < at(today.date, set)) : 1,
+      apparent_temperature: number(current.FeelsLikeC), is_day: daylight(today.date, currentTime, today.astronomy?.[0]),
       precipitation: number(current.precipMM), weather_code: code(current.weatherCode), pressure_msl: number(current.pressure),
       wind_speed_10m: number(current.windspeedKmph), wind_direction_10m: number(current.winddirDegree) },
       hourly: Object.fromEntries(["time", "temperature_2m", "precipitation_probability", "weather_code", "is_day"].map((key) => [key, hours.map((hour) => hour[key])])),
@@ -438,7 +447,7 @@
     const observedAt = chinaTime(observation?.od0);
     const record = observation?.od2?.[0];
     const temp = number(record?.od22);
-    const hasObservation = Math.abs(temp) <= 90 && observedAt <= now + 600 && now - observedAt <= 6 * 3600
+    const hasObservation = Math.abs(temp) <= 90 && observedAt <= now + 600 && now - observedAt <= 2 * 3600
       && number(record.od21) === new Date((observedAt + CN_OFFSET) * 1000).getUTCHours();
     if (!hasObservation && !slot) throw new Error("中国天气网缺少近期观测和分时预报");
     const measured = (key, max) => {
@@ -476,7 +485,7 @@
     if (!count || required.some((key) => !Array.isArray(data.daily[key]) || data.daily[key].length !== count) || !data.daily.time.every(Number.isFinite)) throw new Error("逐日预报不完整");
     if (["time", "temperature_2m", "weather_code", "precipitation_probability"].some((key) => !Array.isArray(data.hourly[key]) || data.hourly[key].length !== data.hourly.time.length)) throw new Error("小时预报不完整");
     const age = Date.now() / 1000 - data.current.time;
-    if (!cached && (data.current.forecastOnly ? Math.abs(age) > 3 * 3600 : age > 6 * 3600 || age < -3600)) throw new Error("天气数据已过期");
+    if (!cached && (data.current.forecastOnly ? Math.abs(age) > 3 * 3600 : age > 2 * 3600 || age < -600)) throw new Error("天气数据已过期");
     data.timezone = validTimezone(data.timezone);
     return data;
   }
