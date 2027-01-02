@@ -1,0 +1,13 @@
+{
+  "version": null,
+  "versionCode": null,
+  "tag": "initial-unversioned",
+  "filename": "qingyubiao-initial-unversioned.apk",
+  "bytes": 86760,
+  "sha256": "6a06cb25802104d781ccf2394a454d24c7f04bfc689aa336ee3520e0d4b961aa",
+  "minSdk": 23,
+  "certificateSha256": "5256f122dabf31679a0f1ce344bd5d857633223e033912d7f5bedc5f40f41a79",
+  "download": "https://github.com/snoopy4444cn/qingyubiao/releases/download/initial-unversioned/qingyubiao-initial-unversioned.apk",
+  "release": "https://github.com/snoopy4444cn/qingyubiao/releases/tag/initial-unversioned",
+  "source": "binary-archive"
+}
